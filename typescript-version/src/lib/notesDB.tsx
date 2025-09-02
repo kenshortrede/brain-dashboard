@@ -91,3 +91,24 @@ export const getNoteById = async (noteId: number) => {
     const [rows] = await db.execute(query, [noteId]);
     return rows;
 };
+
+// Get all notes with their tags for a specific user
+export const getAllNotesWithTags = async (userId: number) => {
+    const query = `
+        SELECT 
+            notes.id, 
+            notes.title, 
+            notes.content, 
+            notes.created_at, 
+            notes.updated_at, 
+            notes.category,
+            GROUP_CONCAT(tags.tag SEPARATOR ', ') AS tags
+        FROM notes
+        LEFT JOIN note_tags ON notes.id = note_tags.note_id
+        LEFT JOIN tags ON note_tags.tag_id = tags.id
+        WHERE notes.user_id = ?
+        GROUP BY notes.id, notes.title, notes.content, notes.created_at, notes.updated_at
+    `;
+    const [notes] = await db.execute(query, [userId]);
+    return notes;
+};

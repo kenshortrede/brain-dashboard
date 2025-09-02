@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Button, Card, CardContent, Typography, IconButton, Box, CircularProgress, Chip, Modal, Autocomplete, TextField } from '@mui/material';
+import { Button, Card, CardContent, Typography, IconButton, Box, CircularProgress, Chip, Modal, Autocomplete, TextField, Grid, FormControl, InputLabel, Select, MenuItem } from '@mui/material';
 import { ArrowLeftBold, ArrowRightBold } from 'mdi-material-ui';
 import Fade from '@mui/material/Fade';
 
@@ -14,6 +14,8 @@ const ReadQuotes = () => {
     const [selectedTags, setSelectedTags] = useState([]);
 
     const [availableTags, setAvailableTags] = useState([]);
+    const [sortingTags, setSortingTags] = useState([]);
+    const [selectedTag, setSelectedTag] = useState(null);
 
     const modalStyle = {
         position: 'absolute',
@@ -137,83 +139,115 @@ const ReadQuotes = () => {
         }
     };
 
-    return (
-        <Card sx={{ maxWidth: 800, mx: 'auto', mt: 5, p: 3, boxShadow: 3 }}>
-            <CardContent>
-                {loading ? (
-                    <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '200px' }}>
-                        <CircularProgress />
-                    </Box>
-                ) : quotes.length > 0 ? (
-                    <Fade in={fade} timeout={500}>
-                        <Box>
-                            <Typography gutterBottom variant="h6" component="div" sx={{ mb: 2, fontStyle: 'italic' }}>
-                                "{quotes[currentQuoteIndex].content}"
-                            </Typography>
-                            <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'right', mb: 2 }}>
-                                — {quotes[currentQuoteIndex].author || "Unknown"}
-                            </Typography>
-                            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, justifyContent: 'center' }}>
-                                {quotes[currentQuoteIndex].tags.split(', ')
-                                    .filter(tag => tag !== quotes[currentQuoteIndex].author) // Filter out the author from the tags
-                                    .map((tag, index) => (
-                                        <Chip key={index} label={tag} size="small" variant="outlined" />
-                                    ))}
-                            </Box>
-                            <Typography variant="caption" display="block" sx={{ mt: 2, textAlign: 'center' }}>
-                                {currentQuoteIndex + 1} of {quotes.length}
-                            </Typography>
-                        </Box>
-                    </Fade>
-                ) : (
-                    <Typography>No quotes found.</Typography>
-                )}
-            </CardContent>
-            {quotes.length > 0 && (
-                <CardContent sx={{ display: 'flex', justifyContent: 'center', gap: 2 }}>
-                    <IconButton onClick={() => handleChangeQuote('prev')} aria-label="previous quote" disabled={loading}>
-                        <ArrowLeftBold />
-                    </IconButton>
-                    <Button onClick={handleOpenTagModal} variant="outlined" sx={{ mt: 2 }}>
-                        Add Tags
-                    </Button>
-                    <IconButton onClick={() => handleChangeQuote('next')} aria-label="next quote" disabled={loading}>
-                        <ArrowRightBold />
-                    </IconButton>
-
-                </CardContent>
-            )}
-            <Modal
-                open={tagModalOpen}
-                onClose={handleCloseTagModal}
-                aria-labelledby="modal-modal-title"
-                aria-describedby="modal-modal-description"
-            >
-                <Box sx={modalStyle}>
-                    <Typography id="modal-modal-title" variant="h6" component="h2">
-                        Select Tags
-                    </Typography>
-                    <Autocomplete
-                        multiple
-                        id="tags-autocomplete"
-                        options={availableTags}
-                        getOptionLabel={(option) => option.tag}
-                        value={selectedTags}
-                        onChange={(event, newValue) => {
-                            //id, tag, category
-                            setSelectedTags(newValue)
-                        }}
-                        renderInput={(params) => <TextField {...params} label="Select Tags" />}
-                        sx={{ mt: 2 }}
-                    />
-                    <Button onClick={handleCloseTagModal} variant="contained" sx={{ mt: 2 }}>
-                        Done
-                    </Button>
-                </Box>
-            </Modal>
-        </Card>
+    // Filter quotes based on selected sorting tags
+    const filteredQuotes = quotes.filter(quote =>
+        sortingTags.length === 0 || sortingTags.every(sortTag =>
+            quote.tags.split(', ').includes(sortTag.tag)
+        )
     );
+    // Filter for tags that are actually used in notes
+    const availableTagsForFilter = tags.filter(tag => availableTags.includes(tag.tag));
 
+    return (
+        <Grid container spacing={2}>
+            <Grid item sx={{ marginBottom: 5 }} xs={12} >
+                <Autocomplete
+                    options={availableTagsForFilter}
+                    getOptionLabel={(option) => option.tag}
+                    value={selectedTag}
+                    onChange={(event, newValue) => setSelectedTag(newValue)}
+                    renderInput={(params) => <TextField {...params} label="Filter by Tag" variant="outlined" />}
+                    fullWidth
+                />
+            </Grid>
+            {/* <Grid item sx={{ marginBottom: 5 }} xs={12}>
+                <FormControl fullWidth>
+                    <InputLabel>Filter by Category</InputLabel>
+                    <Select
+                        value={selectedCategory}
+                        label="Filter by Category"
+                        onChange={(e) => setSelectedCategory(e.target.value)}
+                    >
+                        {categories.map(category => (
+                            <MenuItem key={category} value={category}>{category}</MenuItem>
+                        ))}
+                    </Select>
+                </FormControl>
+            </Grid> */}
+            <Card sx={{ maxWidth: 800, mx: 'auto', mt: 5, p: 3, boxShadow: 3 }}>
+                <CardContent>
+                    {loading ? (
+                        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '200px' }}>
+                            <CircularProgress />
+                        </Box>
+                    ) : quotes.length > 0 ? (
+                        <Fade in={fade} timeout={500}>
+                            <Box>
+                                <Typography gutterBottom variant="h6" component="div" sx={{ mb: 2, fontStyle: 'italic' }}>
+                                    "{quotes[currentQuoteIndex].content}"
+                                </Typography>
+                                <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'right', mb: 2 }}>
+                                    — {quotes[currentQuoteIndex].author || "Unknown"}
+                                </Typography>
+                                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, justifyContent: 'center' }}>
+                                    {quotes[currentQuoteIndex].tags.split(', ')
+                                        .filter(tag => tag !== quotes[currentQuoteIndex].author)
+                                        .map((tag, index) => (
+                                            <Chip key={index} label={tag} size="small" variant="outlined" />
+                                        ))}
+                                </Box>
+                                <Typography variant="caption" display="block" sx={{ mt: 2, textAlign: 'center' }}>
+                                    {currentQuoteIndex + 1} of {quotes.length}
+                                </Typography>
+                            </Box>
+                        </Fade>
+                    ) : (
+                        <Typography>No quotes found.</Typography>
+                    )}
+                </CardContent>
+                {quotes.length > 0 && (
+                    <CardContent sx={{ display: 'flex', justifyContent: 'center', gap: 2 }}>
+                        <IconButton onClick={() => handleChangeQuote('prev')} aria-label="previous quote" disabled={loading}>
+                            <ArrowLeftBold />
+                        </IconButton>
+                        <Button onClick={handleOpenTagModal} variant="outlined" sx={{ mt: 2 }}>
+                            Add Tags
+                        </Button>
+                        <IconButton onClick={() => handleChangeQuote('next')} aria-label="next quote" disabled={loading}>
+                            <ArrowRightBold />
+                        </IconButton>
+                    </CardContent>
+                )}
+                <Modal
+                    open={tagModalOpen}
+                    onClose={handleCloseTagModal}
+                    aria-labelledby="modal-modal-title"
+                    aria-describedby="modal-modal-description"
+                >
+                    <Box sx={modalStyle}>
+                        <Typography id="modal-modal-title" variant="h6" component="h2">
+                            Select Tags
+                        </Typography>
+                        <Autocomplete
+                            multiple
+                            id="tags-autocomplete"
+                            options={availableTags}
+                            getOptionLabel={(option) => option.tag}
+                            value={selectedTags}
+                            onChange={(event, newValue) => {
+                                setSelectedTags(newValue);
+                            }}
+                            renderInput={(params) => <TextField {...params} label="Select Tags" />}
+                            sx={{ mt: 2 }}
+                        />
+                        <Button onClick={handleCloseTagModal} variant="contained" sx={{ mt: 2 }}>
+                            Done
+                        </Button>
+                    </Box>
+                </Modal>
+            </Card>
+        </Grid>
+    );
 };
 
 export default ReadQuotes;

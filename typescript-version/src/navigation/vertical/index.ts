@@ -12,7 +12,7 @@ import GoogleCirclesExtended from 'mdi-material-ui/GoogleCirclesExtended'
 
 // ** Type import
 import { VerticalNavItemsType } from 'src/@core/layouts/types'
-import { AccountEdit, Bookshelf, CalendarToday, NotePlusOutline, Pen } from 'mdi-material-ui'
+import { AccountEdit, Bookshelf, CalendarToday, Movie, Note, NotePlusOutline, Pen } from 'mdi-material-ui'
 
 const navigation = (): VerticalNavItemsType => {
   return [
@@ -62,7 +62,16 @@ const navigation = (): VerticalNavItemsType => {
       icon: Bookshelf,
       path: '/quotes/read'
     },
-
+    {
+      title: 'Notes',
+      icon: Note,
+      path: '/notes/read'
+    },
+    {
+      title: 'Media',
+      icon: Movie,
+      path: '/media/read'
+    },
     //------------------------------------------------------------------------------------
     {
       sectionTitle: 'Pages'

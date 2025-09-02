@@ -8,7 +8,7 @@ import { insertMeditation } from '../../../lib/meditationsDB';
 // Import other necessary DB interaction functions
 import pool from '../../../lib/db';
 import { insertMedia } from 'src/lib/mediaDB';
-import { insertNote, linkNoteAndTag } from 'src/lib/notesDB';
+import { getAllNotesWithTags, insertNote, linkNoteAndTag } from 'src/lib/notesDB';
 import { insertTag } from 'src/lib/tagsDB';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -54,7 +54,20 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             console.error('Failed to add note:', error);
             res.status(500).json({ error: 'Failed to add note' });
         }
-    } else {
+    } else if (req.method === 'GET') {
+        // Example: Retrieve userId from the authenticated user's session or request
+        // This is just a placeholder; your actual method of obtaining userId may vary
+        // const userId = req.session.userId; // or however you store/retrieve the user's ID
+        const userId = 1; // Placeholder for testing
+        try {
+            const notes = await getAllNotesWithTags(userId);
+            res.status(200).json(notes);
+        } catch (error) {
+            console.error('Failed to fetch notes with tags for user:', error);
+            res.status(500).json({ error: 'Failed to fetch notes with tags' });
+        }
+    }
+    else {
         res.setHeader('Allow', ['POST']);
         res.status(405).end(`Method ${req.method} Not Allowed`);
     }

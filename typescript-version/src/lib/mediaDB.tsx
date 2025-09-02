@@ -68,3 +68,13 @@ export const unlinkMediaAndTag = async (mediaId: number, tagId: number) => {
     const [result] = await db.execute(query, [mediaId, tagId]);
     return result;
 };
+
+
+export const selectAllMedia = async (userId: number) => {
+    const query = `
+        SELECT * FROM media
+        WHERE user_id = ?
+    `;
+    const [rows] = await db.execute(query, [userId]);
+    return rows;
+}

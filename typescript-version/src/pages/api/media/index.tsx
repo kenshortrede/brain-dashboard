@@ -1,13 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
-// Import the necessary interfaces from dbTypes.tsx
-import { IDailyLog, IWorkout, ISleep, IMeditation, IDailyLogEntry, IMedia } from '../../../lib/dbTypes';
-import { insertDailyLog } from '../../../lib/dailyLogsDB';
-import { insertWorkout, insertWorkoutAndLinkTypes, linkWorkoutAndType } from '../../../lib/workoutsDB';
-import { insertSleep } from '../../../lib/sleepDB';
-import { insertMeditation } from '../../../lib/meditationsDB';
-// Import other necessary DB interaction functions
-import pool from '../../../lib/db';
-import { insertMedia } from 'src/lib/mediaDB';
+// Import the necessary interfaces and functions
+import { IMedia } from '../../../lib/dbTypes';
+import { insertMedia, selectAllMedia } from '../../../lib/mediaDB'; // Adjust the import path as necessary
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
     if (req.method === 'POST') {
@@ -19,8 +13,16 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         } catch (error: any) {
             res.status(500).json({ error: 'Failed to insert media', details: error.message });
         }
+    } else if (req.method === 'GET') {
+        try {
+            const userId = 1; // Placeholder for user ID; replace with actual user ID retrieval
+            const media = await selectAllMedia(userId);
+            res.status(200).json(media);
+        } catch (error: any) {
+            res.status(500).json({ error: 'Failed to fetch media', details: error.message });
+        }
     } else {
-        res.setHeader('Allow', ['POST']);
+        res.setHeader('Allow', ['POST', 'GET']);
         res.status(405).end(`Method ${req.method} Not Allowed`);
     }
 }
